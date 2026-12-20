@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A romantic, dreamy, interactive multi-section birthday surprise experience." />
+  <title>A Midnight Birthday Surprise</title>
+
+  <!-- Google Fonts for Editorial, Modern Sans, and Handwritten Letter Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="is-locked">
+  <!-- Ambient Background Gradients & Canvas Layers (Section 9) -->
+  <div class="aurora-bg" aria-hidden="true">
+    <span class="aurora-orb orb-midnight"></span>
+    <span class="aurora-orb orb-burgundy"></span>
+    <span class="aurora-orb orb-lavender"></span>
+    <span class="aurora-orb orb-rosegold"></span>
+  </div>
+
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+  <canvas id="celebration-canvas" aria-hidden="true"></canvas>
+
+  <!-- =========================================================
+       SECTION 1: PASSWORD WELCOME SCREEN
+       Note: Surprise gate for celebration reveal, not security.
+       ========================================================= -->
+  <section id="gate-screen" class="gate-screen" aria-label="Birthday Surprise Welcome Gate">
+    <div class="gate-backdrop-stars" aria-hidden="true"></div>
+    <div class="gate-card glass-card">
+      <div class="gate-crest" aria-hidden="true">
+        <span class="crest-ring"></span>
+        <span class="crest-icon">✦</span>
+      </div>
+
+      <p class="eyebrow" id="gate-eyebrow">A Private Celebration Awaits</p>
+      <h1 class="gate-title" id="gate-title">Unlock Your Midnight Surprise</h1>
+      <p class="gate-subtitle" id="gate-subtitle">
+        Prepared with starlight, rose petals, and warm birthday wishes.
+      </p>
+
+      <form id="gate-form" class="gate-form" novalidate>
+        <label for="password-input" class="sr-only">Surprise Passcode</label>
+        <div class="input-glow-wrap">
+          <input
+            type="password"
+            id="password-input"
+            class="gate-input"
+            placeholder="Enter the secret birthday word..."
+            autocomplete="off"
+            aria-describedby="gate-error gate-hint-text"
+          />
+          <button
+            type="button"
+            id="toggle-password-btn"
+            class="icon-btn input-toggle-btn"
+            aria-label="Show password"
+            aria-pressed="false"
+            title="Show or hide passcode"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+
+        <p id="gate-error" class="gate-error" role="status" aria-live="polite"></p>
+
+        <div class="gate-actions">
+          <button type="submit" id="unlock-btn" class="btn btn-primary btn-glow">
+            <span>Unlock the Surprise</span>
+            <span class="btn-sparkle" aria-hidden="true">✧</span>
+          </button>
+          <button type="button" id="hint-btn" class="btn btn-ghost" aria-expanded="false">
+            Need a Hint?
+          </button>
+        </div>
+
+        <p id="gate-hint-text" class="gate-hint-text" hidden></p>
+      </form>
+
+      <p class="gate-note">
+        Interactive birthday surprise gate &bull; Tap unlock to begin with music &amp; animations.
+      </p>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       FLOATING TOP NAVIGATION (Revealed after unlock)
+       ========================================================= -->
+  <header id="top-nav" class="top-nav" hidden>
+    <div class="nav-inner glass-pill">
+      <a href="#intro-section" class="nav-brand">
+        <span class="brand-star" aria-hidden="true">✦</span>
+        <span id="nav-brand-name">Birthday Magic</span>
+      </a>
+
+      <button
+        type="button"
+        id="mobile-menu-btn"
+        class="icon-btn mobile-menu-btn"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="nav-links"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="nav-links" class="nav-links" aria-label="Birthday Sections">
+        <a href="#intro-section" class="nav-link">Welcome</a>
+        <a href="#celebration-section" class="nav-link">Celebrate</a>
+        <a href="#gift-section" class="nav-link">3D Gift</a>
+        <a href="#gallery-section" class="nav-link">Memories</a>
+        <a href="#letter-section" class="nav-link">Letter</a>
+        <a href="#cake-section" class="nav-link">Cake</a>
+        <a href="#final-section" class="nav-link">Finale</a>
+      </nav>
+
+      <button
+        type="button"
+        id="atmosphere-btn"
+        class="btn btn-sm btn-outline-rosegold"
+        title="Cycle ambient particle intensity"
+      >
+        <span aria-hidden="true">✿</span>
+        <span id="atmosphere-label">Petals: On</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       SECTION 3: FLOATING GLASSMORPHIC MUSIC PLAYER
+       ========================================================= -->
+  <aside id="music-dock" class="music-dock glass-card" aria-label="Background Music Player" hidden>
+    <div class="music-dock-main">
+      <button
+        type="button"
+        id="music-play-btn"
+        class="music-play-btn"
+        aria-label="Play music"
+        aria-pressed="false"
+      >
+        <span class="play-icon" aria-hidden="true">▶</span>
+      </button>
+
+      <div class="music-meta">
+        <div class="music-title-row">
+          <span id="music-track-title" class="music-title">Midnight Birthday Waltz</span>
+          <div id="music-eq" class="music-eq" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+        <span id="music-track-artist" class="music-artist">Music Box Arrangement</span>
+      </div>
+
+      <button
+        type="button"
+        id="music-collapse-btn"
+        class="icon-btn music-collapse-btn"
+        aria-label="Toggle music controls"
+        aria-expanded="true"
+        title="Minimize or expand player"
+      >
+        ▾
+      </button>
+    </div>
+
+    <div id="music-controls-drawer" class="music-controls-drawer">
+      <button
+        type="button"
+        id="music-mute-btn"
+        class="icon-btn music-mute-btn"
+        aria-label="Mute music"
+        aria-pressed="false"
+        title="Toggle mute"
+      >
+        🔊
+      </button>
+      <label for="music-volume" class="sr-only">Music Volume</label>
+      <input
+        type="range"
+        id="music-volume"
+        class="music-volume-slider"
+        min="0"
+        max="100"
+        value="65"
+        aria-label="Music volume"
+      />
+      <span id="music-volume-pct" class="music-volume-pct">65%</span>
+    </div>
+
+    <audio id="bg-audio" loop preload="metadata"></audio>
+  </aside>
+
+  <!-- =========================================================
+       MAIN BIRTHDAY EXPERIENCE (Sections 2, 4, 5, 6, 7, 8, 10)
+       ========================================================= -->
+  <main id="experience-main" class="experience-main" hidden>
+    <!-- SECTION 2: BIRTHDAY INTRODUCTION -->
+    <section id="intro-section" class="section hero-section" aria-labelledby="hero-name-heading">
+      <div class="floating-decorations" aria-hidden="true">
+        <span class="float-item float-heart f1">♥</span>
+        <span class="float-item float-flower f2">✿</span>
+        <span class="float-item float-star f3">✦</span>
+        <span class="float-item float-heart f4">❥</span>
+        <span class="float-item float-flower f5">❀</span>
+        <span class="float-item float-star f6">✧</span>
+      </div>
+
+      <div class="container hero-container reveal-on-scroll">
+        <div class="hero-date-pill glass-pill">
+          <span class="dot-glow" aria-hidden="true"></span>
+          <span id="hero-date-text">November 29 &bull; A Special Day</span>
+        </div>
+
+        <p class="hero-kicker">Welcome to Your Enchanted Celebration</p>
+        <h1 id="hero-name-heading" class="hero-heading">
+          Dear <span id="hero-recipient-name" class="rosegold-shimmer">Beloved Star</span>,
+        </h1>
+        <p id="hero-intro-text" class="hero-description">
+          Tonight the stars shimmer a little brighter, rose petals drift across the midnight sky,
+          and every moment here is crafted to celebrate you.
+        </p>
+
+        <div class="hero-cta-group">
+          <a href="#celebration-section" id="start-journey-btn" class="btn btn-primary btn-lg">
+            <span>Begin the Celebration</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+          <button type="button" id="hero-music-toggle-btn" class="btn btn-outline-rosegold btn-lg">
+            <span aria-hidden="true">♪</span>
+            <span id="hero-music-btn-label">Play Birthday Melody</span>
+          </button>
+        </div>
+
+        <div class="scroll-cue" aria-hidden="true">
+          <span class="scroll-cue-line"></span>
+          <span class="scroll-cue-text">Scroll to explore 10 magical moments</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: HAPPY BIRTHDAY CELEBRATION -->
+    <section id="celebration-section" class="section celebration-section" aria-labelledby="celebration-heading">
+      <div class="bunting-garland" aria-hidden="true">
+        <svg viewBox="0 0 1200 90" preserveAspectRatio="none">
+          <path d="M0,12 Q300,72 600,20 T1200,14" fill="none" stroke="rgba(230,184,162,0.55)" stroke-width="2" />
+          <polygon points="90,26 115,65 140,32" fill="rgba(181,23,72,0.75)" />
+          <polygon points="210,41 235,80 260,44" fill="rgba(200,162,232,0.7)" />
+          <polygon points="340,46 365,85 390,44" fill="rgba(230,184,162,0.8)" />
+          <polygon points="480,35 505,74 530,30" fill="rgba(181,23,72,0.75)" />
+          <polygon points="630,22 655,62 680,26" fill="rgba(200,162,232,0.7)" />
+          <polygon points="780,36 805,76 830,41" fill="rgba(230,184,162,0.8)" />
+          <polygon points="920,44 945,84 970,41" fill="rgba(181,23,72,0.75)" />
+          <polygon points="1060,29 1085,68 1110,22" fill="rgba(200,162,232,0.7)" />
+        </svg>
+      </div>
+
+      <div class="container reveal-on-scroll">
+        <div class="celebration-banner glass-card">
+          <p class="eyebrow">It&rsquo;s Time to Celebrate</p>
+          <h2 id="celebration-heading" class="celebration-display">
+            Happy Birthday!
+          </h2>
+          <p id="celebration-message" class="section-lead">
+            May your year ahead bloom with fearless joy, velvety nights, unforgettable adventures,
+            and every quiet wish your heart holds dear.
+          </p>
+
+          <div id="celebration-highlights" class="highlights-grid">
+            <!-- Populated from CONFIG.celebrationHighlights -->
+          </div>
+
+          <div class="celebration-controls">
+            <button type="button" id="fireworks-btn" class="btn btn-primary">
+              <span>Launch Fireworks</span>
+              <span aria-hidden="true">🎆</span>
+            </button>
+            <button type="button" id="confetti-btn" class="btn btn-outline-lavender">
+              <span>Shower Confetti</span>
+              <span aria-hidden="true">✨</span>
+            </button>
+            <button type="button" id="grand-burst-btn" class="btn btn-outline-rosegold">
+              <span>Grand Celebration</span>
+              <span aria-hidden="true">✦</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: INTERACTIVE 3D GIFT BOX -->
+    <section id="gift-section" class="section gift-section" aria-labelledby="gift-heading">
+      <div class="container reveal-on-scroll">
+        <div class="section-header">
+          <p class="eyebrow">Unwrap the Moment</p>
+          <h2 id="gift-heading" class="section-title">A Special 3D Keepsake Gift</h2>
+          <p class="section-subtitle">
+            Tap the ribboned velvet box below to lift the lid and reveal your surprise.
+          </p>
+        </div>
+
+        <div class="gift-experience-layout">
+          <div class="gift-stage-wrap">
+            <div class="gift-glow-aura" aria-hidden="true"></div>
+            <button
+              type="button"
+              id="gift-box-trigger"
+              class="gift-stage"
+              aria-label="Open interactive 3D birthday gift box"
+              aria-expanded="false"
+            >
+              <div class="gift-box" id="gift-box">
+                <!-- Box Lid with Bow -->
+                <div class="gift-lid">
+                  <div class="lid-face lid-top">
+                    <span class="ribbon-h"></span>
+                    <span class="ribbon-v"></span>
+                    <div class="gift-bow" aria-hidden="true">
+                      <span class="bow-loop bow-left"></span>
+                      <span class="bow-loop bow-right"></span>
+                      <span class="bow-knot"></span>
+                      <span class="bow-tail tail-left"></span>
+                      <span class="bow-tail tail-right"></span>
+                    </div>
+                  </div>
+                  <div class="lid-face lid-front"><span class="ribbon-v"></span></div>
+                  <div class="lid-face lid-back"><span class="ribbon-v"></span></div>
+                  <div class="lid-face lid-left"><span class="ribbon-h"></span></div>
+                  <div class="lid-face lid-right"><span class="ribbon-h"></span></div>
+                </div>
+
+                <!-- Box Base Cube -->
+                <div class="gift-base">
+                  <div class="box-face box-front"><span class="ribbon-v"></span></div>
+                  <div class="box-face box-back"><span class="ribbon-v"></span></div>
+                  <div class="box-face box-left"><span class="ribbon-h"></span></div>
+                  <div class="box-face box-right"><span class="ribbon-h"></span></div>
+                  <div class="box-face box-bottom"></div>
+                  <div class="box-inner-glow"></div>
+                </div>
+              </div>
+            </button>
+
+            <div class="gift-action-row">
+              <button type="button" id="open-gift-btn" class="btn btn-primary">
+                Open Gift Box
+              </button>
+              <button type="button" id="rewrap-gift-btn" class="btn btn-ghost" hidden>
+                Re-wrap Gift
+              </button>
+            </div>
+          </div>
+
+          <div id="gift-reveal-card" class="gift-reveal-card glass-card" aria-live="polite">
+            <div class="gift-reveal-locked" id="gift-locked-state">
+              <span class="gift-badge">Wrapped with Care</span>
+              <h3>Waiting to Be Opened</h3>
+              <p>
+                Inside this burgundy &amp; rose-gold keepsake lies a custom birthday wish waiting
+                just for you. Click the box or press &ldquo;Open Gift Box&rdquo; to unwrap it!
+              </p>
+            </div>
+
+            <div class="gift-reveal-unlocked" id="gift-unlocked-state" hidden>
+              <span class="gift-badge" id="gift-surprise-badge">Golden Birthday Voucher</span>
+              <h3 id="gift-surprise-title">A Year of Unforgettable Evenings</h3>
+              <p id="gift-surprise-subtitle" class="gift-surprise-sub"></p>
+              <p id="gift-surprise-message" class="gift-surprise-msg"></p>
+              <div class="gift-seal-footer">
+                <span>✦ Sealed with Love &amp; Starlight</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: PHOTO MEMORY GALLERY -->
+    <section id="gallery-section" class="section gallery-section" aria-labelledby="gallery-heading">
+      <div class="container reveal-on-scroll">
+        <div class="section-header">
+          <p class="eyebrow">Captured Under Starlight</p>
+          <h2 id="gallery-heading" class="section-title">Dreamy Memory Gallery</h2>
+          <p class="section-subtitle">
+            Click any memory card to view it full-screen in the interactive lightbox.
+          </p>
+        </div>
+
+        <div class="gallery-filters" role="tablist" aria-label="Filter memories by mood">
+          <button type="button" class="filter-pill is-active" data-filter="all" role="tab" aria-selected="true">
+            All Memories
+          </button>
+          <button type="button" class="filter-pill" data-filter="celebration" role="tab" aria-selected="false">
+            Celebration
+          </button>
+          <button type="button" class="filter-pill" data-filter="moments" role="tab" aria-selected="false">
+            Moments
+          </button>
+          <button type="button" class="filter-pill" data-filter="dreams" role="tab" aria-selected="false">
+            Dreams
+          </button>
+        </div>
+
+        <div id="gallery-grid" class="gallery-grid">
+          <!-- Cards populated dynamically from CONFIG.memories -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: SPECIAL PERSONAL LETTER -->
+    <section id="letter-section" class="section letter-section" aria-labelledby="letter-heading">
+      <div class="container reveal-on-scroll">
+        <div class="section-header">
+          <p class="eyebrow">From the Heart</p>
+          <h2 id="letter-heading" class="section-title">A Personal Birthday Letter</h2>
+          <p class="section-subtitle">
+            Break the rose-gold wax seal on the envelope to read your personal letter.
+          </p>
+        </div>
+
+        <div class="letter-stage">
+          <div id="envelope-wrapper" class="envelope-wrapper">
+            <div class="envelope-back"></div>
+            <div class="envelope-paper-preview">
+              <span class="preview-line short"></span>
+              <span class="preview-line"></span>
+              <span class="preview-line"></span>
+            </div>
+            <div class="envelope-pocket"></div>
+            <div class="envelope-flap"></div>
+            <button
+              type="button"
+              id="wax-seal-btn"
+              class="wax-seal-btn"
+              aria-label="Break wax seal and open birthday letter"
+              aria-expanded="false"
+            >
+              <span class="wax-seal-inner">♥</span>
+            </button>
+          </div>
+
+          <div class="envelope-controls">
+            <button type="button" id="toggle-envelope-btn" class="btn btn-primary">
+              Open the Letter
+            </button>
+          </div>
+
+          <article id="letter-sheet" class="letter-sheet" hidden aria-live="polite">
+            <div class="letter-paper-ornament" aria-hidden="true">✦ &bull; ✿ &bull; ✦</div>
+            <p id="letter-date" class="letter-date"></p>
+            <h3 id="letter-greeting" class="letter-handwritten-greeting"></h3>
+            <div id="letter-body" class="letter-body"></div>
+            <p id="letter-signature" class="letter-handwritten-signature"></p>
+
+            <div class="letter-footer-actions">
+              <button type="button" id="letter-instant-btn" class="btn btn-sm btn-outline-rosegold">
+                Reveal All Instantly
+              </button>
+              <button type="button" id="letter-replay-btn" class="btn btn-sm btn-ghost">
+                Replay Writing
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 8: INTERACTIVE BIRTHDAY CAKE -->
+    <section id="cake-section" class="section cake-section" aria-labelledby="cake-heading">
+      <div class="container reveal-on-scroll">
+        <div class="section-header">
+          <p class="eyebrow">Make a Birthday Wish</p>
+          <h2 id="cake-heading" class="section-title">Light &amp; Blow Out the Candles</h2>
+          <p class="section-subtitle">
+            Tap any candle flame to blow it out or relight it. Extinguish all 5 candles to seal your wish!
+          </p>
+        </div>
+
+        <div class="cake-card glass-card">
+          <div class="cake-status-row">
+            <span id="candle-status-badge" class="candle-status-badge">
+              5 of 5 Candles Glowing
+            </span>
+          </div>
+
+          <div class="cake-scene">
+            <!-- 5 Interactive Candle Buttons -->
+            <div id="candles-row" class="candles-row" role="group" aria-label="Birthday cake candles">
+              <button type="button" class="candle-btn is-lit" data-candle="1" aria-pressed="true" aria-label="Candle 1, lit. Click to blow out">
+                <span class="candle-smoke" aria-hidden="true"></span>
+                <span class="candle-flame" aria-hidden="true"><span class="flame-core"></span></span>
+                <span class="candle-wick" aria-hidden="true"></span>
+                <span class="candle-body c-rosegold"></span>
+              </button>
+              <button type="button" class="candle-btn is-lit" data-candle="2" aria-pressed="true" aria-label="Candle 2, lit. Click to blow out">
+                <span class="candle-smoke" aria-hidden="true"></span>
+                <span class="candle-flame" aria-hidden="true"><span class="flame-core"></span></span>
+                <span class="candle-wick" aria-hidden="true"></span>
+                <span class="candle-body c-lavender"></span>
+              </button>
+              <button type="button" class="candle-btn is-lit" data-candle="3" aria-pressed="true" aria-label="Candle 3, lit. Click to blow out">
+                <span class="candle-smoke" aria-hidden="true"></span>
+                <span class="candle-flame" aria-hidden="true"><span class="flame-core"></span></span>
+                <span class="candle-wick" aria-hidden="true"></span>
+                <span class="candle-body c-rosered"></span>
+              </button>
+              <button type="button" class="candle-btn is-lit" data-candle="4" aria-pressed="true" aria-label="Candle 4, lit. Click to blow out">
+                <span class="candle-smoke" aria-hidden="true"></span>
+                <span class="candle-flame" aria-hidden="true"><span class="flame-core"></span></span>
+                <span class="candle-wick" aria-hidden="true"></span>
+                <span class="candle-body c-lavender"></span>
+              </button>
+              <button type="button" class="candle-btn is-lit" data-candle="5" aria-pressed="true" aria-label="Candle 5, lit. Click to blow out">
+                <span class="candle-smoke" aria-hidden="true"></span>
+                <span class="candle-flame" aria-hidden="true"><span class="flame-core"></span></span>
+                <span class="candle-wick" aria-hidden="true"></span>
+                <span class="candle-body c-rosegold"></span>
+              </button>
+            </div>
+
+            <!-- Multi-Tier Illustrated Birthday Cake -->
+            <div class="cake-illustration" aria-hidden="true">
+              <div class="cake-tier tier-top">
+                <div class="tier-drip"></div>
+                <div class="tier-pearls"></div>
+              </div>
+              <div class="cake-tier tier-middle">
+                <div class="tier-drip"></div>
+                <div class="tier-ribbon"></div>
+              </div>
+              <div class="cake-tier tier-bottom">
+                <div class="tier-drip"></div>
+                <div class="tier-pearls"></div>
+              </div>
+              <div class="cake-plate"></div>
+              <div class="cake-pedestal"></div>
+            </div>
+          </div>
+
+          <div id="wish-banner" class="wish-banner" hidden aria-live="polite">
+            <span class="wish-sparkles" aria-hidden="true">✦ ✨ ✦</span>
+            <h3>Your Birthday Wish Is Set in Motion!</h3>
+            <p>May every hope whispered tonight bloom into reality this coming year.</p>
+          </div>
+
+          <div class="cake-controls">
+            <button type="button" id="blow-all-btn" class="btn btn-primary">
+              Make a Wish &amp; Blow All Candles
+            </button>
+            <button type="button" id="relight-all-btn" class="btn btn-outline-rosegold">
+              Relight All Candles
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 10: FINAL SURPRISE -->
+    <section id="final-section" class="section final-section" aria-labelledby="final-heading">
+      <div class="container reveal-on-scroll">
+        <div class="final-card glass-card">
+          <p class="eyebrow">Grand Finale</p>
+          <h2 id="final-heading" class="section-title">One Last Midnight Surprise</h2>
+          <p class="section-subtitle">
+            Before tonight fades into morning, open the final constellation blessing.
+          </p>
+
+          <button type="button" id="reveal-final-btn" class="btn btn-primary btn-lg btn-glow">
+            <span>Reveal Final Surprise</span>
+            <span aria-hidden="true">✦</span>
+          </button>
+
+          <div id="final-reveal-panel" class="final-reveal-panel" hidden aria-live="polite">
+            <div class="constellation-emblem" aria-hidden="true">
+              <span class="emblem-ring"></span>
+              <span class="emblem-heart">♥</span>
+            </div>
+
+            <h3 id="final-title" class="final-reveal-title"></h3>
+            <p id="final-message" class="final-reveal-message"></p>
+
+            <!-- Optional Video Container (Only populated if CONFIG.finalVideo is set) -->
+            <div id="final-video-wrap" class="final-video-wrap" hidden>
+              <video id="final-video" controls playsinline></video>
+            </div>
+
+            <div class="final-actions">
+              <button type="button" id="final-fireworks-btn" class="btn btn-outline-lavender">
+                Encore Fireworks 🎆
+              </button>
+              <button type="button" id="back-to-top-btn" class="btn btn-outline-rosegold">
+                Scroll Back to Top ↑
+              </button>
+              <button type="button" id="restart-btn" class="btn btn-primary">
+                Restart Experience ↺
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer" class="site-footer" hidden>
+    <p>
+      Crafted with starlight, rose gold &amp; lavender &bull;
+      <span id="footer-recipient">Happy Birthday</span>
+    </p>
+  </footer>
+
+  <!-- =========================================================
+       PHOTO GALLERY LIGHTBOX MODAL (Section 6)
+       ========================================================= -->
+  <div
+    id="lightbox"
+    class="lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lightbox-title"
+    hidden
+  >
+    <div class="lightbox-backdrop" data-lightbox-close></div>
+    <div class="lightbox-dialog glass-card">
+      <button
+        type="button"
+        id="lightbox-close"
+        class="icon-btn lightbox-close"
+        aria-label="Close photo lightbox"
+      >
+        ✕
+      </button>
+
+      <div class="lightbox-media-wrap">
+        <button
+          type="button"
+          id="lightbox-prev"
+          class="icon-btn lightbox-nav lightbox-prev"
+          aria-label="Previous photo"
+        >
+          ‹
+        </button>
+        <img id="lightbox-img" src="" alt="" />
+        <button
+          type="button"
+          id="lightbox-next"
+          class="icon-btn lightbox-nav lightbox-next"
+          aria-label="Next photo"
+        >
+          ›
+        </button>
+      </div>
+
+      <div class="lightbox-caption">
+        <div class="lightbox-meta-row">
+          <span id="lightbox-date" class="lightbox-date"></span>
+          <span id="lightbox-counter" class="lightbox-counter">1 / 6</span>
+        </div>
+        <h3 id="lightbox-title"></h3>
+        <p id="lightbox-desc"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
